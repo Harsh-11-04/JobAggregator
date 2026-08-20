@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Aggregator Dashboard</title>
+    <!-- Use Inter font for a modern look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a; /* Slate 900 */
+            --card-bg: #1e293b; /* Slate 800 */
+            --text-primary: #f8fafc; /* Slate 50 */
+            --text-secondary: #94a3b8; /* Slate 400 */
+            --accent: #3b82f6; /* Blue 500 */
+            --accent-hover: #2563eb; /* Blue 600 */
+            --success: #10b981; /* Emerald 500 */
+            --warning: #f59e0b; /* Amber 500 */
+            --danger: #ef4444; /* Red 500 */
+            --border: #334155; /* Slate 700 */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .status-panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .indicator.green { background-color: var(--success); box-shadow: 0 0 10px var(--success); }
+        .indicator.yellow { background-color: var(--warning); box-shadow: 0 0 10px var(--warning); }
+        .indicator.red { background-color: var(--danger); box-shadow: 0 0 10px var(--danger); }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .job-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .job-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent);
+        }
+
+        .job-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .job-company {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .job-location {
+            display: inline-block;
+            background-color: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            align-self: flex-start;
+        }
+
+        .job-link {
+            margin-top: auto;
+            text-decoration: none;
+            color: var(--accent);
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .job-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Loading spinner */
+        .loader {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 3px solid var(--accent);
+            width: 20px;
+            height: 20px;
+            -webkit-animation: spin 1s linear infinite; /* Safari */
+            animation: spin 1s linear infinite;
+            display: none; /* hidden by default */
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Job Aggregator</h1>
+            <div class="controls">
+                <div class="loader" id="loader"></div>
+                <button id="pullBtn" onclick="triggerIngestion()">Pull Jobs Now</button>
+            </div>
+        </header>
+
+        <div class="status-panel">
+            <div class="stat">
+                <span class="stat-label">Pipeline Status</span>
+                <span class="stat-value" id="statusValue">
+                    <span class="indicator green" id="statusIndicator"></span>
+                    <span id="statusText">Healthy</span>
+                </span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Last Run</span>
+                <span class="stat-value" id="lastRunTime">Never</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Total Jobs Stored</span>
+                <span class="stat-value" id="totalJobs">0</span>
+            </div>
+        </div>
+
+        <div class="jobs-grid" id="jobsContainer">
+            <!-- Job cards will be injected here via JS -->
+            <div style="color: var(--text-secondary);">No jobs found. Click "Pull Jobs Now" to begin.</div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL (relative since we serve from the same Express app)
+        const API_BASE = '/api';
+
+        // Format date helper
+        function formatDate(isoString) {
+            if (!isoString) return 'Never';
+            const date = new Date(isoString);
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) 
+                   + ' (' + date.toLocaleDateString() + ')';
+        }
+
+        // Fetch health status
+        async function fetchHealth() {
+            try {
+                const res = await fetch(`${API_BASE}/health`);
+                const data = await res.json();
+                
+                document.getElementById('lastRunTime').textContent = formatDate(data.lastRunTime);
+                document.getElementById('totalJobs').textContent = data.totalJobsStored;
+                
+                const indicator = document.getElementById('statusIndicator');
+                const statusText = document.getElementById('statusText');
+                
+                if (data.success) {
+                    indicator.className = 'indicator green';
+                    statusText.textContent = data.message.includes('fallback') ? 'Running (Fallback)' : 'Healthy';
+                    if (data.message.includes('fallback')) indicator.className = 'indicator yellow';
+                } else {
+                    indicator.className = 'indicator red';
+                    statusText.textContent = 'Failing';
+                }
+            } catch (error) {
+                console.error("Error fetching health:", error);
+                document.getElementById('statusIndicator').className = 'indicator red';
+                document.getElementById('statusText').textContent = 'Disconnected';
+            }
+        }
+
+        // Fetch jobs and render
+        async function fetchJobs() {
+            try {
+                const res = await fetch(`${API_BASE}/jobs`);
+                const jobs = await res.json();
+                
+                const container = document.getElementById('jobsContainer');
+                
+                if (!jobs || jobs.length === 0) {
+                    container.innerHTML = '<div style="color: var(--text-secondary);">No jobs stored yet.</div>';
+                    return;
+                }
+                
+                container.innerHTML = jobs.map(job => `
+                    <div class="job-card">
+                        <div class="job-location">${job.location}</div>
+                        <div class="job-title">${job.title}</div>
+                        <div class="job-company">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                            ${job.company}
+                        </div>
+                        <a href="${job.url}" target="_blank" rel="noopener noreferrer" class="job-link">
+                            View Application 
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </a>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error("Error fetching jobs:", error);
+            }
+        }
+
+        // Trigger manual ingestion
+        async function triggerIngestion() {
+            const btn = document.getElementById('pullBtn');
+            const loader = document.getElementById('loader');
+            
+            btn.disabled = true;
+            btn.textContent = 'Pulling...';
+            loader.style.display = 'block';
+            
+            try {
+                await fetch(`${API_BASE}/ingest`, { method: 'POST' });
+                // We don't await the actual completion of the pipeline since it's async on the backend.
+                // We wait a few seconds, then fetch the updated health/jobs.
+                setTimeout(() => {
+                    fetchHealth();
+                    fetchJobs();
+                    btn.disabled = false;
+                    btn.textContent = 'Pull Jobs Now';
+                    loader.style.display = 'none';
+                }, 3000); // 3 second delay to let the backend start fetching
+            } catch (error) {
+                console.error("Error triggering ingestion:", error);
+                btn.disabled = false;
+                btn.textContent = 'Pull Jobs Now';
+                loader.style.display = 'none';
+            }
+        }
+
+        // Initial load
+        fetchHealth();
+        fetchJobs();
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            fetchHealth();
+            fetchJobs();
+        }, 30000);
+    </script>
+</body>
+</html>
